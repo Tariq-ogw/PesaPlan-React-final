@@ -55,7 +55,7 @@ const Transactions = () => {
 
   // Delete a transaction after asking "are you sure?"
   const handleDelete = async (id) => {
-    if (!confirm('Delete this transaction?')) return
+
     try {
       await axios.delete('/api/transactions/' + id)
       loadData()
