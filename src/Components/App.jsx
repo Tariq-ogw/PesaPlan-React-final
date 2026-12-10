@@ -22,7 +22,7 @@ const Protected = ({ user, children }) => {
 }
 
 const App = () => {
-  const [user, setUser] = useState(undefined)   // undefined = checking, null = logged out
+  const [user, setUser] = useState(undefined)   
   const navigate = useNavigate()                // gives us a function that changes the page
 
   // When the app opens, ask Flask: "is someone already logged in?"

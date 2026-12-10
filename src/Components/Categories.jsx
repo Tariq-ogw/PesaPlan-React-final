@@ -44,7 +44,8 @@ const Categories = () => {
   }
 
   const handleDelete = async (category) => {
-    
+    // eslint-disable-next-line no-restricted-globals
+    if (!confirm('Delete ' + category.name + '?')) return
     try {
       await axios.delete('/api/categories/' + category.id)
       setError('')

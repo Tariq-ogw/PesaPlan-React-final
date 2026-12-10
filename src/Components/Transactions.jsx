@@ -55,7 +55,8 @@ const Transactions = () => {
 
   // Delete a transaction after asking "are you sure?"
   const handleDelete = async (id) => {
-
+    // eslint-disable-next-line no-restricted-globals
+    if (!confirm('Delete this transaction?')) return
     try {
       await axios.delete('/api/transactions/' + id)
       loadData()

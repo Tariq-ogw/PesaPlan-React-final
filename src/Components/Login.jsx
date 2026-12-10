@@ -8,9 +8,9 @@ const Login = ({ onLogin }) => {
   const [isRegister, setIsRegister] = useState(false)   // false = login form, true = register form
   const [error, setError] = useState('')
 
-  const handleSubmit = async (event) => {
-    event.preventDefault()                            // stop the browser from reloading the page
-    const data = new FormData(event.target)           // FormData reads every input that has a name="..."
+  const handleSubmit = async (e) => {
+    e.preventDefault()                            // stop the browser from reloading the page
+    const data = new FormData(e.target)           // FormData reads every input that has a name="..."
     const details = Object.fromEntries(data)          // turns it into an object like { email: '...', password: '...' }
     try {
       if (isRegister) {
