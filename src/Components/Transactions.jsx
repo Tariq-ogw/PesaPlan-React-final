@@ -13,8 +13,8 @@ const Transactions = () => {
   // Ask Flask for the transactions and categories, and keep them in state
   const loadData = useCallback(async () => {
   try {
-    const res1 = await axios.get('/api/transactions', { params: { category_id: filter } })
-    const res2 = await axios.get('/api/categories')
+    const res1 = await axios.get('https://tariqogw.alwaysdata.net/pesaplan/api/transactions', { params: { category_id: filter } })
+    const res2 = await axios.get('https://tariqogw.alwaysdata.net/pesaplan/api/categories')
     setTransactions(res1.data)
     setCategories(res2.data)
   } catch (err) {
@@ -36,9 +36,9 @@ const Transactions = () => {
     const transaction = Object.fromEntries(data)   // FormData becomes a plain object, which axios sends to Flask as JSON
     try {
       if (editing) {
-        await axios.put('/api/transactions/' + editing.id, transaction)
+        await axios.put('https://tariqogw.alwaysdata.net/pesaplan/api/transactions/' + editing.id, transaction)
       } else {
-        await axios.post('/api/transactions', transaction)
+        await axios.post('https://tariqogw.alwaysdata.net/pesaplan/api/transactions', transaction)
       }
       form.reset()            // clear the boxes
       setEditing(null)        // go back to "adding" mode
@@ -60,7 +60,7 @@ const Transactions = () => {
     // eslint-disable-next-line no-restricted-globals
     if (!confirm('Delete this transaction?')) return
     try {
-      await axios.delete('/api/transactions/' + id)
+      await axios.delete('https://tariqogw.alwaysdata.net/pesaplan/api/transactions/' + id)
       loadData()
     } catch (err) {
       setError(getError(err))

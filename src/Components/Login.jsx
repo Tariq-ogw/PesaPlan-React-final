@@ -14,9 +14,9 @@ const Login = ({ onLogin }) => {
     const details = Object.fromEntries(data)          // turns it into an object like { email: '...', password: '...' }
     try {
       if (isRegister) {
-        await axios.post('/api/register', details)    // create the account first
+        await axios.post('https://tariqogw.alwaysdata.net/pesaplan/api/register', details)    // create the account first
       }
-      const res = await axios.post('/api/login', details)
+      const res = await axios.post('https://tariqogw.alwaysdata.net/pesaplan/api/login', details)
       onLogin(res.data.user)                          // tell App who logged in
     } catch (err) {
       setError(getError(err))                         // show Flask's error message

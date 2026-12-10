@@ -8,7 +8,7 @@ const Categories = () => {
 
   const loadCategories = async () => {
     try {
-      const res = await axios.get('/api/categories')
+      const res = await axios.get('https://tariqogw.alwaysdata.net/pesaplan/api/categories')
       setCategories(res.data)
     } catch (err) {
       setError(getError(err))
@@ -22,7 +22,7 @@ const Categories = () => {
     const form = event.target
     const category = Object.fromEntries(new FormData(form))   // { name: '...' }
     try {
-      await axios.post('/api/categories', category)
+      await axios.post('https://tariqogw.alwaysdata.net/pesaplan/api/categories', category)
       form.reset()          // empty the box
       setError('')
       loadCategories()
@@ -35,7 +35,7 @@ const Categories = () => {
     const newName = prompt('New name:', category.name)   // a small pop-up that asks for text
     if (!newName) return                                 // stop if they pressed Cancel
     try {
-      await axios.put('/api/categories/' + category.id, { name: newName })
+      await axios.put('https://tariqogw.alwaysdata.net/pesaplan/api/categories/' + category.id, { name: newName })
       setError('')
       loadCategories()
     } catch (err) {
@@ -47,7 +47,7 @@ const Categories = () => {
     // eslint-disable-next-line no-restricted-globals
     if (!confirm('Delete ' + category.name + '?')) return
     try {
-      await axios.delete('/api/categories/' + category.id)
+      await axios.delete('https://tariqogw.alwaysdata.net/pesaplan/api/categories/' + category.id)
       setError('')
       loadCategories()
     } catch (err) {

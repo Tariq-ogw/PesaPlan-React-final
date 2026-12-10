@@ -10,8 +10,8 @@ const Budgets = () => {
 
   const loadData = async () => {
     try {
-      const res1 = await axios.get('/api/budgets')
-      const res2 = await axios.get('/api/categories')
+      const res1 = await axios.get('https://tariqogw.alwaysdata.net/pesaplan/api/budgets')
+      const res2 = await axios.get('https://tariqogw.alwaysdata.net/pesaplan/api/categories')
       setBudgets(res1.data)
       setCategories(res2.data)
     } catch (err) {
@@ -26,7 +26,7 @@ const Budgets = () => {
     const form = event.target
     const budget = Object.fromEntries(new FormData(form))   // { category_id, month, limit }
     try {
-      await axios.post('/api/budgets', budget)
+      await axios.post('https://tariqogw.alwaysdata.net/pesaplan/api/budgets', budget)
       form.reset()
       setError('')
       loadData()

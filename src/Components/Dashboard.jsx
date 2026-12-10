@@ -12,7 +12,7 @@ const Dashboard = () => {
     // The function given to useEffect cannot be async, so we make an async one inside it and call it
     const loadDashboard = async () => {
       try {
-        const res = await axios.get('/api/dashboard')
+        const res = await axios.get('https://tariqogw.alwaysdata.net/pesaplan/api/dashboard')
         setData(res.data)
       } catch (err) {
         setError(getError(err))

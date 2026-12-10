@@ -27,13 +27,13 @@ const App = () => {
 
   // When the app opens, ask Flask: "is someone already logged in?"
   useEffect(() => {
-    axios.get('/api/me')
+    axios.get('https://tariqogw.alwaysdata.net/pesaplan/api/me')
       .then((res) => setUser(res.data.user))   // yes: remember who it is (axios keeps Flask's answer in res.data)
       .catch(() => setUser(null))              // no: remember that nobody is logged in
   }, [])
 
   const handleLogout = async () => {
-    await axios.post('/api/logout')
+    await axios.post('https://tariqogw.alwaysdata.net/pesaplan/api/logout')
     setUser(null)
     navigate('/login')                         // go to the login page
   }
