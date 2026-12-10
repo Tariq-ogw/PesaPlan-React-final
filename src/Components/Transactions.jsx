@@ -11,19 +11,21 @@ const Transactions = () => {
   const [error, setError] = useState('')
 
   // Ask Flask for the transactions and categories, and keep them in state
-  const loadData = async () => {
-    try {
-      const res1 = await axios.get('/api/transactions', { params: { category_id: filter } })   // becomes ?category_id=...
-      const res2 = await axios.get('/api/categories')
-      setTransactions(res1.data)
-      setCategories(res2.data)
-    } catch (err) {
-      setError(getError(err))
-    }
+  const loadData = useCallback(async () => {
+  try {
+    const res1 = await axios.get('/api/transactions', { params: { category_id: filter } })
+    const res2 = await axios.get('/api/categories')
+    setTransactions(res1.data)
+    setCategories(res2.data)
+  } catch (err) {
+    setError(getError(err))
   }
+}, [filter])
 
   // Run loadData when the page appears, and again whenever "filter" changes
-  useEffect(() => { loadData() },[])
+  useEffect(() => {
+  loadData()
+}, [loadData])
 
   // Runs when the form is submitted: add a new transaction, or save changes to an old one
   const handleSubmit = async (event) => {
