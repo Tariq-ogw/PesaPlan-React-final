@@ -44,7 +44,7 @@ const Categories = () => {
   }
 
   const handleDelete = async (category) => {
-    if (!confirm('Delete ' + category.name + '?')) return
+    
     try {
       await axios.delete('/api/categories/' + category.id)
       setError('')
@@ -55,7 +55,7 @@ const Categories = () => {
   }
 
   return (
-    <>
+    <div className="p-4">
       <h1 className="h3 mb-4">Categories</h1>
 
       <form className="d-flex gap-2 mb-3" onSubmit={handleAdd}>
@@ -76,7 +76,7 @@ const Categories = () => {
           </li>
         ))}
       </ul>
-    </>
+    </div>
   )
 }
 
