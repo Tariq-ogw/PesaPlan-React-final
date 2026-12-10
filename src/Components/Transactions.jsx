@@ -23,7 +23,7 @@ const Transactions = () => {
   }
 
   // Run loadData when the page appears, and again whenever "filter" changes
-  useEffect(() => { loadData() }, [filter])
+  useEffect(() => { loadData() },[])
 
   // Runs when the form is submitted: add a new transaction, or save changes to an old one
   const handleSubmit = async (event) => {
