@@ -1,66 +1,111 @@
-import { useState, useEffect } from 'react'
-import axios from 'axios'
-import { today, getError } from './helpers'
-import BudgetBars from './BudgetBars'
+import { useState, useEffect } from "react";
+import api from "../api";
+import { today } from "./helpers";
+import BudgetBars from "./BudgetBars";
 
-const Budgets = () => {
-  const [budgets, setBudgets] = useState([])
-  const [categories, setCategories] = useState([])
-  const [error, setError] = useState('')
+function Budgets() {
+  const [budgets, setBudgets] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [categoryId, setCategoryId] = useState("");
+  const [month, setMonth] = useState(today().slice(0, 7));
+  const [limit, setLimit] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
-  const loadData = async () => {
+  async function loadData() {
     try {
-      const res1 = await axios.get('https://tariqogw.alwaysdata.net/pesaplan/api/budgets')
-      const res2 = await axios.get('https://tariqogw.alwaysdata.net/pesaplan/api/categories')
-      setBudgets(res1.data)
-      setCategories(res2.data)
+      const res1 = await api.get("/budgets");
+      const res2 = await api.get("/categories");
+      setBudgets(res1.data);
+      setCategories(res2.data);
+      setError("");
     } catch (err) {
-      setError(getError(err))
+      setError("Failed to load budgets.");
     }
+    setLoading(false);
   }
 
-  useEffect(() => { loadData() }, [])
+  useEffect(() => {
+    loadData();
+  }, []);
 
-  const handleSave = async (event) => {
-    event.preventDefault()
-    const form = event.target
-    const budget = Object.fromEntries(new FormData(form))   // { category_id, month, limit }
+  async function handleSave(e) {
+    e.preventDefault();
+    setError("");
+
     try {
-      await axios.post('https://tariqogw.alwaysdata.net/pesaplan/api/budgets', budget)
-      form.reset()
-      setError('')
-      loadData()
+      await api.post("/budgets", {
+        category_id: categoryId,
+        month: month,
+        limit: limit
+      });
+      setCategoryId("");
+      setLimit("");
+      loadData();
     } catch (err) {
-      setError(getError(err))
+      setError("Could not save budget.");
     }
   }
 
   return (
-    <>
+    <div>
       <h1 className="h3 mb-4">Monthly budgets</h1>
-      <div className="row g-3">
-        <div className="col-lg-5">
+
+      <div className="row">
+        <div className="col-lg-5 mb-3">
           <form className="card card-body" onSubmit={handleSave}>
-            <select className="form-select mb-3" name="category_id" required>
+            <select
+              className="form-select mb-3"
+              value={categoryId}
+              onChange={(e) => setCategoryId(e.target.value)}
+              required
+            >
               <option value="">Choose a category</option>
-              {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              {categories.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.name}
+                </option>
+              ))}
             </select>
-            {/* The month box starts on this month, for example "2026-12" */}
-            <input className="form-control mb-3" name="month" type="month" defaultValue={today().slice(0, 7)} required />
-            <input className="form-control mb-3" name="limit" type="number" min="1" placeholder="Limit (KSh)" required />
+
+            <input
+              className="form-control mb-3"
+              type="month"
+              value={month}
+              onChange={(e) => setMonth(e.target.value)}
+              required
+            />
+
+            <input
+              className="form-control mb-3"
+              type="number"
+              placeholder="Limit (KSh)"
+              value={limit}
+              onChange={(e) => setLimit(e.target.value)}
+              required
+            />
+
             {error && <p className="text-danger">{error}</p>}
-            <button className="btn btn-success">Save budget</button>
+
+            <button type="submit" className="btn btn-success">
+              Save budget
+            </button>
           </form>
         </div>
+
         <div className="col-lg-7">
           <div className="card card-body">
-            <h2 className="h5">This month</h2>
-            <BudgetBars budgets={budgets} />
+            <h2 className="h5 mb-3">This month</h2>
+            {loading ? (
+              <p>Loading budgets...</p>
+            ) : (
+              <BudgetBars budgets={budgets} />
+            )}
           </div>
         </div>
       </div>
-    </>
-  )
+    </div>
+  );
 }
 
-export default Budgets
+export default Budgets;

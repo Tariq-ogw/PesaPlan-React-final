@@ -1,67 +1,109 @@
-import { useState, useEffect } from 'react'
-import axios from 'axios'
-import { money, getError } from './helpers'
-import BudgetBars from './BudgetBars'
+import { useState, useEffect } from "react";
+import api from "../api";
+import { money } from "./helpers";
+import BudgetBars from "./BudgetBars";
 
-const Dashboard = () => {
-  const [data, setData] = useState(null)     // null means "not loaded yet"
-  const [error, setError] = useState('')
+function Dashboard() {
+  const [data, setData] = useState(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
-  // The [] at the end means: run this once, when the page first appears
   useEffect(() => {
-    // The function given to useEffect cannot be async, so we make an async one inside it and call it
-    const loadDashboard = async () => {
+    async function loadDashboard() {
       try {
-        const res = await axios.get('https://tariqogw.alwaysdata.net/pesaplan/api/dashboard')
-        setData(res.data)
+        const res = await api.get("/dashboard");
+        setData(res.data);
       } catch (err) {
-        setError(getError(err))
+        setError("Failed to load dashboard.");
       }
+      setLoading(false);
     }
-    loadDashboard()
-  }, [])
 
-  if (error) return <p className="text-danger">{error}</p>
-  if (data === null) return <p>Loading...</p>
+    loadDashboard();
+  }, []);
+
+  if (loading) {
+    return <p>Loading dashboard...</p>;
+  }
+
+  if (error) {
+    return <div className="alert alert-danger">{error}</div>;
+  }
 
   return (
-    <>
+    <div>
       <h1 className="h3 mb-4">{data.month}</h1>
 
-      <div className="row g-3 mb-4">
-        <div className="col-md-4"><div className="card card-body">Income <b className="fs-4">{money(data.income)}</b></div></div>
-        <div className="col-md-4"><div className="card card-body">Spent <b className="fs-4">{money(data.spent)}</b></div></div>
-        <div className="col-md-4"><div className="card card-body">Left to spend <b className="fs-4">{money(data.income - data.spent)}</b></div></div>
-      </div>
-
-      <div className="row g-3">
-        <div className="col-lg-7">
+      <div className="row mb-4">
+        <div className="col-md-4 mb-2">
           <div className="card card-body">
-            <h2 className="h5">Recent transactions</h2>
-            <table className="table mb-0">
-              <tbody>
-                {data.recent.map((t) => (
-                  <tr key={t.id}>
-                    <td>{t.txn_date}</td>
-                    <td>{t.description}</td>
-                    <td>{t.category}</td>
-                    {/* Green for income, red for expense */}
-                    <td className={t.type === 'income' ? 'text-success' : 'text-danger'}>{money(t.amount)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <span>Income</span>
+            <h4 className="text-success mt-1">{money(data.income)}</h4>
           </div>
         </div>
-        <div className="col-lg-5">
+
+        <div className="col-md-4 mb-2">
           <div className="card card-body">
-            <h2 className="h5">Budget progress</h2>
+            <span>Spent</span>
+            <h4 className="text-danger mt-1">{money(data.spent)}</h4>
+          </div>
+        </div>
+
+        <div className="col-md-4 mb-2">
+          <div className="card card-body">
+            <span>Left to spend</span>
+            <h4 className="mt-1">{money(data.income - data.spent)}</h4>
+          </div>
+        </div>
+      </div>
+
+      <div className="row">
+        <div className="col-lg-7 mb-3">
+          <div className="card card-body">
+            <h2 className="h5 mb-3">Recent transactions</h2>
+
+            {data.recent.length === 0 ? (
+              <p className="text-muted">No transactions yet.</p>
+            ) : (
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th>Category</th>
+                    <th>Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.recent.map((item) => (
+                    <tr key={item.id}>
+                      <td>{item.txn_date}</td>
+                      <td>{item.description}</td>
+                      <td>{item.category}</td>
+                      <td
+                        className={
+                          item.type === "income" ? "text-success" : "text-danger"
+                        }
+                      >
+                        {money(item.amount)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </div>
+
+        <div className="col-lg-5 mb-3">
+          <div className="card card-body">
+            <h2 className="h5 mb-3">Budget progress</h2>
             <BudgetBars budgets={data.budgets} />
           </div>
         </div>
       </div>
-    </>
-  )
+    </div>
+  );
 }
 
-export default Dashboard
+export default Dashboard;

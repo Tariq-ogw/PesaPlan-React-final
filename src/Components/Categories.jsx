@@ -1,84 +1,101 @@
-import { useState, useEffect } from 'react'
-import axios from 'axios'
-import { getError } from './helpers'
+import { useState, useEffect } from "react";
+import api from "../api";
 
-const Categories = () => {
-  const [categories, setCategories] = useState([])
-  const [error, setError] = useState('')
+function Categories() {
+  const [categories, setCategories] = useState([]);
+  const [name, setName] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
-  const loadCategories = async () => {
+  async function loadCategories() {
     try {
-      const res = await axios.get('https://tariqogw.alwaysdata.net/pesaplan/api/categories')
-      setCategories(res.data)
+      const res = await api.get("/categories");
+      setCategories(res.data);
+      setError("");
     } catch (err) {
-      setError(getError(err))
+      setError("Failed to load categories.");
+    }
+    setLoading(false);
+  }
+
+  useEffect(() => {
+    loadCategories();
+  }, []);
+
+  async function handleAdd(e) {
+    e.preventDefault();
+    setError("");
+
+    if (!name.trim()) {
+      setError("Enter a category name.");
+      return;
+    }
+
+    try {
+      await api.post("/categories", { name: name.trim() });
+      setName("");
+      loadCategories();
+    } catch (err) {
+      setError("Could not add category.");
     }
   }
 
-  useEffect(() => { loadCategories() }, [])    // load once, when the page appears
-
-  const handleAdd = async (event) => {
-    event.preventDefault()
-    const form = event.target
-    const category = Object.fromEntries(new FormData(form))   // { name: '...' }
-    try {
-      await axios.post('https://tariqogw.alwaysdata.net/pesaplan/api/categories', category)
-      form.reset()          // empty the box
-      setError('')
-      loadCategories()
-    } catch (err) {
-      setError(getError(err))
+  async function handleDelete(category) {
+    if (!window.confirm("Delete " + category.name + "?")) {
+      return;
     }
-  }
 
-  const handleRename = async (category) => {
-    const newName = prompt('New name:', category.name)   // a small pop-up that asks for text
-    if (!newName) return                                 // stop if they pressed Cancel
     try {
-      await axios.put('https://tariqogw.alwaysdata.net/pesaplan/api/categories/' + category.id, { name: newName })
-      setError('')
-      loadCategories()
+      await api.delete("/categories/" + category.id);
+      loadCategories();
     } catch (err) {
-      setError(getError(err))
-    }
-  }
-
-  const handleDelete = async (category) => {
-    // eslint-disable-next-line no-restricted-globals
-    if (!confirm('Delete ' + category.name + '?')) return
-    try {
-      await axios.delete('https://tariqogw.alwaysdata.net/pesaplan/api/categories/' + category.id)
-      setError('')
-      loadCategories()
-    } catch (err) {
-      setError(getError(err))       // for example: "That category has transactions..."
+      setError("Could not delete category.");
     }
   }
 
   return (
-    <div className="p-4">
+    <div>
       <h1 className="h3 mb-4">Categories</h1>
 
       <form className="d-flex gap-2 mb-3" onSubmit={handleAdd}>
-        <input className="form-control" name="name" placeholder="New category" required />
-        <button className="btn btn-success">Add</button>
+        <input
+          className="form-control"
+          placeholder="New category"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          required
+        />
+        <button type="submit" className="btn btn-success">
+          Add
+        </button>
       </form>
 
-      {error && <p className="text-danger">{error}</p>}
+      {error && <div className="alert alert-danger">{error}</div>}
 
-      <ul className="list-group">
-        {categories.map((c) => (
-          <li key={c.id} className="list-group-item d-flex justify-content-between">
-            {c.name}
-            <span>
-              <button className="btn btn-sm btn-outline-primary me-1" onClick={() => handleRename(c)}>Rename</button>
-              <button className="btn btn-sm btn-outline-danger" onClick={() => handleDelete(c)}>Delete</button>
-            </span>
-          </li>
-        ))}
-      </ul>
+      {loading ? (
+        <p>Loading categories...</p>
+      ) : categories.length === 0 ? (
+        <p className="text-muted">No categories available.</p>
+      ) : (
+        <ul className="list-group">
+          {categories.map((cat) => (
+            <li
+              key={cat.id}
+              className="list-group-item d-flex justify-content-between align-items-center"
+            >
+              <span>{cat.name}</span>
+              <button
+                className="btn btn-sm btn-outline-danger"
+                onClick={() => handleDelete(cat)}
+              >
+                Delete
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
-  )
+  );
 }
 
-export default Categories
+export default Categories;

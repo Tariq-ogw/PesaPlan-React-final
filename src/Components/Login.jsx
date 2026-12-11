@@ -1,93 +1,95 @@
+import { useState } from "react";
+import api from "../api";
 
-import { useState } from 'react'
-import axios from 'axios'
-import { getError } from './helpers'
+function Login({ onLogin }) {
+  const [isRegister, setIsRegister] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
 
-const Login = ({ onLogin }) => {
-  const [isRegister, setIsRegister] = useState(false)
-  const [error, setError] = useState('')
-
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-
-    const data = new FormData(e.target)
-    const details = Object.fromEntries(data)
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setError("");
+    setMessage("");
 
     try {
-      setError('')
-
       if (isRegister) {
-        await axios.post(
-          'https://tariqogw.alwaysdata.net/pesaplan/api/register',
-          details,
-          { withCredentials: true }
-        )
+        await api.post("/register", { name, email, password });
+        setMessage("Account created! Please log in.");
+        setIsRegister(false);
+        setPassword("");
+      } else {
+        const res = await api.post("/login", { email, password });
+        onLogin(res.data.user);
       }
-
-      const res = await axios.post(
-        'https://tariqogw.alwaysdata.net/pesaplan/api/login',
-        details,
-        { withCredentials: true }
-      )
-
-      onLogin(res.data.user)
-
     } catch (err) {
-      console.log('Login error:', err.response?.data || err.message)
-      setError(getError(err))
+      setError(
+        (err.response && err.response.data && err.response.data.error) ||
+          "Something went wrong. Please try again."
+      );
     }
   }
 
   return (
-    <div className="container py-5" style={{ maxWidth: 420 }}>
-      <h1 className="h3 text-center fw-bold">PesaPlan</h1>
+    <div className="container py-5 login-box">
+      <h1 className="h3 text-center fw-bold text-success mb-2">PesaPlan</h1>
+      <p className="text-center text-muted mb-4">
+        {isRegister ? "Create an account" : "Log in to your account"}
+      </p>
 
       <form className="card card-body" onSubmit={handleSubmit}>
-
         {isRegister && (
           <input
             className="form-control mb-3"
-            name="name"
+            type="text"
             placeholder="Full name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
             required
           />
         )}
 
         <input
           className="form-control mb-3"
-          name="email"
           type="email"
           placeholder="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
           required
         />
 
         <input
           className="form-control mb-3"
-          name="password"
           type="password"
-          placeholder="Password (8+ characters)"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
           required
         />
 
-        {error && <p className="text-danger">{error}</p>}
+        {error && <div className="alert alert-danger">{error}</div>}
+        {message && <div className="alert alert-success">{message}</div>}
 
-        <button className="btn btn-success">
-          {isRegister ? 'Create account' : 'Log in'}
+        <button type="submit" className="btn btn-success w-100">
+          {isRegister ? "Register" : "Log in"}
         </button>
 
         <button
           type="button"
-          className="btn btn-link"
-          onClick={() => setIsRegister(!isRegister)}
+          className="btn btn-link mt-2"
+          onClick={() => {
+            setIsRegister(!isRegister);
+            setError("");
+            setMessage("");
+          }}
         >
-          {isRegister
-            ? 'I already have an account'
-            : 'Create an account'}
+          {isRegister ? "Already have an account? Log in" : "Create an account"}
         </button>
-
       </form>
     </div>
-  )
+  );
 }
 
-export default Login
+export default Login;
