@@ -15,9 +15,13 @@ function BudgetBars({ budgets }) {
               {money(b.spent)} of {money(b.limit_amount)}
             </span>
           </div>
-          <div className="progress">
+          <div className="progress pesa-progress">
             <div
-              className="progress-bar bg-success"
+              className={
+                b.percent >= 100
+                  ? "progress-bar pesa-progress-bar is-full"
+                  : "progress-bar pesa-progress-bar"
+              }
               style={{ width: b.percent + "%" }}
             ></div>
           </div>

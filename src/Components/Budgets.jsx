@@ -49,7 +49,7 @@ function Budgets() {
 
   return (
     <div>
-      <h1 className="h3 mb-4">Monthly budgets</h1>
+      <h1 className="h3 fw-bold mb-4">Monthly budgets</h1>
 
       <div className="row">
         <div className="col-lg-5 mb-3">
@@ -87,7 +87,7 @@ function Budgets() {
 
             {error && <p className="text-danger">{error}</p>}
 
-            <button type="submit" className="btn btn-success">
+            <button type="submit" className="btn btn-pesa">
               Save budget
             </button>
           </form>

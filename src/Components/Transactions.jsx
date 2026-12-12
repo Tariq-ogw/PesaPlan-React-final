@@ -89,7 +89,7 @@ function Transactions() {
 
   return (
     <div>
-      <h1 className="h3 mb-4">Transactions</h1>
+      <h1 className="h3 fw-bold mb-4">Transactions</h1>
 
       <div className="card card-body mb-4">
         <div className="mb-3">
@@ -108,8 +108,8 @@ function Transactions() {
             type="button"
             className={
               type === "income"
-                ? "btn btn-success"
-                : "btn btn-outline-success"
+                ? "btn btn-pesa"
+                : "btn btn-outline-secondary"
             }
             onClick={() => setType("income")}
           >
@@ -170,7 +170,7 @@ function Transactions() {
           {error && <p className="text-danger mt-2 mb-0">{error}</p>}
 
           <div className="mt-3">
-            <button type="submit" className="btn btn-success">
+            <button type="submit" className="btn btn-pesa">
               {editingId ? "Save changes" : "Add transaction"}
             </button>
 
@@ -212,7 +212,7 @@ function Transactions() {
                     <td>{item.category}</td>
                     <td
                       className={
-                        item.type === "income" ? "text-success" : "text-danger"
+                        item.type === "income" ? "text-income" : "text-expense"
                       }
                     >
                       {money(item.amount)}

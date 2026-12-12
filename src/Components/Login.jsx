@@ -33,61 +33,78 @@ function Login({ onLogin }) {
   }
 
   return (
-    <div className="container py-5 login-box">
-      <h1 className="h3 text-center fw-bold text-success mb-2">PesaPlan</h1>
-      <p className="text-center text-muted mb-4">
-        {isRegister ? "Create an account" : "Log in to your account"}
-      </p>
+    <div className="login-shell">
+      <div className="login-glass">
+        <div className="d-flex align-items-center gap-2 mb-3">
+          <span className="brand-mark"></span>
+          <span className="h5 mb-0 fw-bold">PesaPlan</span>
+        </div>
 
-      <form className="card card-body" onSubmit={handleSubmit}>
-        {isRegister && (
-          <input
-            className="form-control mb-3"
-            type="text"
-            placeholder="Full name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-          />
-        )}
+        <form className="login-card" onSubmit={handleSubmit}>
+          <h1 className="h4 fw-bold mb-3">
+            {isRegister ? "Create Account" : "Login"}
+          </h1>
 
-        <input
-          className="form-control mb-3"
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
+          {isRegister && (
+            <div className="mb-3">
+              <label>Full name</label>
+              <input
+                className="form-control"
+                type="text"
+                placeholder="Enter full name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+              />
+            </div>
+          )}
 
-        <input
-          className="form-control mb-3"
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
+          <div className="mb-3">
+            <label>Email</label>
+            <input
+              className="form-control"
+              type="email"
+              placeholder="Enter email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
 
-        {error && <div className="alert alert-danger">{error}</div>}
-        {message && <div className="alert alert-success">{message}</div>}
+          <div className="mb-3">
+            <label>Password</label>
+            <input
+              className="form-control"
+              type="password"
+              placeholder="Enter password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </div>
 
-        <button type="submit" className="btn btn-success w-100">
-          {isRegister ? "Register" : "Log in"}
-        </button>
+          {error && <div className="alert alert-danger py-2">{error}</div>}
+          {message && <div className="alert alert-success py-2">{message}</div>}
 
-        <button
-          type="button"
-          className="btn btn-link mt-2"
-          onClick={() => {
-            setIsRegister(!isRegister);
-            setError("");
-            setMessage("");
-          }}
-        >
-          {isRegister ? "Already have an account? Log in" : "Create an account"}
-        </button>
-      </form>
+          <button type="submit" className="btn btn-pesa w-100 mt-1">
+            {isRegister ? "Register" : "Log in"}
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-link login-toggle w-100 mt-2"
+            onClick={() => {
+              setIsRegister(!isRegister);
+              setError("");
+              setMessage("");
+            }}
+          >
+            {isRegister
+              ? "Already have an account? Log in"
+              : "Create an account"}
+          </button>
+        </form>
+      </div>
     </div>
   );
 }

@@ -55,20 +55,22 @@ function Categories() {
 
   return (
     <div>
-      <h1 className="h3 mb-4">Categories</h1>
+      <h1 className="h3 fw-bold mb-4">Categories</h1>
 
-      <form className="d-flex gap-2 mb-3" onSubmit={handleAdd}>
-        <input
-          className="form-control"
-          placeholder="New category"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          required
-        />
-        <button type="submit" className="btn btn-success">
-          Add
-        </button>
-      </form>
+      <div className="card card-body mb-3">
+        <form className="d-flex gap-2" onSubmit={handleAdd}>
+          <input
+            className="form-control"
+            placeholder="New category"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+          />
+          <button type="submit" className="btn btn-pesa px-4">
+            Add
+          </button>
+        </form>
+      </div>
 
       {error && <div className="alert alert-danger">{error}</div>}
 

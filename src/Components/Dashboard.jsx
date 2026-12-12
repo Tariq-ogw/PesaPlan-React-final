@@ -32,27 +32,29 @@ function Dashboard() {
 
   return (
     <div>
-      <h1 className="h3 mb-4">{data.month}</h1>
+      <h1 className="h3 fw-bold mb-4">{data.month}</h1>
 
       <div className="row mb-4">
         <div className="col-md-4 mb-2">
           <div className="card card-body">
-            <span>Income</span>
-            <h4 className="text-success mt-1">{money(data.income)}</h4>
+            <span className="text-muted">Income</span>
+            <h4 className="text-income mt-1 mb-0">{money(data.income)}</h4>
           </div>
         </div>
 
         <div className="col-md-4 mb-2">
           <div className="card card-body">
-            <span>Spent</span>
-            <h4 className="text-danger mt-1">{money(data.spent)}</h4>
+            <span className="text-muted">Spent</span>
+            <h4 className="text-expense mt-1 mb-0">{money(data.spent)}</h4>
           </div>
         </div>
 
         <div className="col-md-4 mb-2">
-          <div className="card card-body">
+          <div className="card card-body summary-card-dark">
             <span>Left to spend</span>
-            <h4 className="mt-1">{money(data.income - data.spent)}</h4>
+            <h4 className="mt-1 mb-0 fw-bold" style={{ color: "#fbc63c" }}>
+              {money(data.income - data.spent)}
+            </h4>
           </div>
         </div>
       </div>
@@ -82,7 +84,7 @@ function Dashboard() {
                       <td>{item.category}</td>
                       <td
                         className={
-                          item.type === "income" ? "text-success" : "text-danger"
+                          item.type === "income" ? "text-income" : "text-expense"
                         }
                       >
                         {money(item.amount)}

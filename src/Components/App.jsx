@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Routes, Route, Link, Navigate } from "react-router-dom";
+import { Routes, Route, Link, NavLink, Navigate } from "react-router-dom";
 import api from "../api";
 import Login from "./Login";
 import Dashboard from "./Dashboard";
@@ -35,34 +35,39 @@ function App() {
   }
 
   if (loading) {
-    return <p className="p-4">Loading...</p>;
+    return (
+      <div className="app-shell d-flex align-items-center justify-content-center">
+        <p className="text-muted mb-0">Loading...</p>
+      </div>
+    );
   }
 
   return (
-    <div className="bg-light min-vh-100">
+    <div className={user ? "app-shell" : ""}>
       {user && (
-        <nav className="navbar navbar-expand navbar-light bg-white border-bottom mb-4">
+        <nav className="navbar navbar-expand pesa-navbar mb-4">
           <div className="container">
-            <Link to="/dashboard" className="navbar-brand fw-bold text-success">
-              PesaPlan
+            <Link to="/dashboard" className="navbar-brand">
+              <span className="brand-mark"></span>
+              <span>PesaPlan</span>
             </Link>
 
-            <div className="d-flex align-items-center gap-3">
-              <Link to="/dashboard" className="nav-link">
+            <div className="d-flex flex-wrap align-items-center gap-2">
+              <NavLink to="/dashboard" className="nav-link">
                 Dashboard
-              </Link>
-              <Link to="/transactions" className="nav-link">
+              </NavLink>
+              <NavLink to="/transactions" className="nav-link">
                 Transactions
-              </Link>
-              <Link to="/categories" className="nav-link">
+              </NavLink>
+              <NavLink to="/categories" className="nav-link">
                 Categories
-              </Link>
-              <Link to="/budgets" className="nav-link">
+              </NavLink>
+              <NavLink to="/budgets" className="nav-link">
                 Budgets
-              </Link>
-              <span className="text-muted">Hi, {user.name}</span>
+              </NavLink>
+              <span className="user-greeting ms-2 me-1">Hi, {user.name}</span>
               <button
-                className="btn btn-sm btn-outline-danger"
+                className="btn btn-sm btn-pesa-outline"
                 onClick={handleLogout}
               >
                 Log out
@@ -72,7 +77,7 @@ function App() {
         </nav>
       )}
 
-      <div className="container pb-4">
+      <div className={user ? "container pb-4" : ""}>
         <Routes>
           <Route
             path="/login"
