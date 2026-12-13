@@ -18,6 +18,7 @@ body {
   background-color: var(--cream);
   color: var(--ink);
   font-family: "Segoe UI", Arial, sans-serif;
+  overflow-x: hidden;
 }
 
 /* ---------- LOGIN PAGE (matches sage + yellow blobs + cream glass + dark sage card) ---------- */
@@ -285,4 +286,132 @@ body {
 
 .pesa-progress-bar.is-full {
   background-color: var(--yellow);
+}
+
+/* ---------- HAMBURGER BUTTON & MOBILE NAVIGATION DRAWER ---------- */
+
+.hamburger-btn {
+  color: var(--cream);
+  border: 1px solid rgba(250, 243, 227, 0.35);
+  border-radius: 8px;
+  padding: 6px 9px;
+  line-height: 1;
+}
+
+.hamburger-btn:hover,
+.hamburger-btn:focus {
+  color: var(--yellow);
+  border-color: var(--yellow);
+}
+
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(20, 32, 27, 0.5);
+  z-index: 1040;
+}
+
+.nav-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 260px;
+  max-width: 82vw;
+  background-color: var(--sage);
+  color: var(--cream);
+  padding: 20px;
+  z-index: 1050;
+  transform: translateX(100%);
+  transition: transform 0.22s ease;
+  box-shadow: -8px 0 28px rgba(20, 32, 27, 0.28);
+  overflow-y: auto;
+}
+
+.nav-drawer.open {
+  transform: translateX(0);
+}
+
+.drawer-close-btn {
+  color: var(--cream);
+  font-size: 1.6rem;
+  line-height: 1;
+  padding: 0 6px;
+}
+
+.drawer-close-btn:hover {
+  color: var(--yellow);
+}
+
+.drawer-greeting {
+  color: #dbe6e0;
+  font-size: 0.9rem;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(250, 243, 227, 0.18);
+}
+
+.nav-drawer .nav-link {
+  color: var(--cream);
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 1rem;
+}
+
+.nav-drawer .nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.nav-drawer .nav-link.active {
+  background-color: var(--yellow);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ---------- SMALL SCREEN & TABLET ADJUSTMENTS ---------- */
+
+@media (max-width: 767px) {
+  .login-shell {
+    padding: 16px;
+  }
+
+  .login-shell::before {
+    width: 280px;
+    height: 250px;
+    top: -60px;
+    left: -40px;
+  }
+
+  .login-shell::after {
+    width: 300px;
+    height: 270px;
+    bottom: -70px;
+    right: -40px;
+  }
+
+  .login-glass {
+    padding: 26px 16px 32px;
+    border-radius: 16px;
+  }
+
+  .login-card {
+    padding: 22px 18px;
+  }
+
+  .table {
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .login-shell {
+    padding: 12px;
+  }
+
+  .login-glass {
+    padding: 20px 12px 24px;
+  }
+
+  .login-card {
+    padding: 18px 14px;
+  }
 }

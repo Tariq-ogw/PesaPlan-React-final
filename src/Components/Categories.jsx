@@ -58,7 +58,7 @@ function Categories() {
       <h1 className="h3 fw-bold mb-4">Categories</h1>
 
       <div className="card card-body mb-3">
-        <form className="d-flex gap-2" onSubmit={handleAdd}>
+        <form className="d-flex flex-column flex-sm-row gap-2" onSubmit={handleAdd}>
           <input
             className="form-control"
             placeholder="New category"

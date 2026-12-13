@@ -35,22 +35,22 @@ function Dashboard() {
       <h1 className="h3 fw-bold mb-4">{data.month}</h1>
 
       <div className="row mb-4">
-        <div className="col-md-4 mb-2">
-          <div className="card card-body">
+        <div className="col-12 col-sm-6 col-md-4 mb-2">
+          <div className="card card-body h-100">
             <span className="text-muted">Income</span>
             <h4 className="text-income mt-1 mb-0">{money(data.income)}</h4>
           </div>
         </div>
 
-        <div className="col-md-4 mb-2">
-          <div className="card card-body">
+        <div className="col-12 col-sm-6 col-md-4 mb-2">
+          <div className="card card-body h-100">
             <span className="text-muted">Spent</span>
             <h4 className="text-expense mt-1 mb-0">{money(data.spent)}</h4>
           </div>
         </div>
 
-        <div className="col-md-4 mb-2">
-          <div className="card card-body summary-card-dark">
+        <div className="col-12 col-md-4 mb-2">
+          <div className="card card-body summary-card-dark h-100">
             <span>Left to spend</span>
             <h4 className="mt-1 mb-0 fw-bold" style={{ color: "#fbc63c" }}>
               {money(data.income - data.spent)}
@@ -67,32 +67,36 @@ function Dashboard() {
             {data.recent.length === 0 ? (
               <p className="text-muted">No transactions yet.</p>
             ) : (
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th>Date</th>
-                    <th>Description</th>
-                    <th>Category</th>
-                    <th>Amount</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.recent.map((item) => (
-                    <tr key={item.id}>
-                      <td>{item.txn_date}</td>
-                      <td>{item.description}</td>
-                      <td>{item.category}</td>
-                      <td
-                        className={
-                          item.type === "income" ? "text-income" : "text-expense"
-                        }
-                      >
-                        {money(item.amount)}
-                      </td>
+              <div className="table-responsive">
+                <table className="table mb-0">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Description</th>
+                      <th>Category</th>
+                      <th>Amount</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {data.recent.map((item) => (
+                      <tr key={item.id}>
+                        <td className="text-nowrap">{item.txn_date}</td>
+                        <td>{item.description}</td>
+                        <td>{item.category}</td>
+                        <td
+                          className={
+                            item.type === "income"
+                              ? "text-income text-nowrap"
+                              : "text-expense text-nowrap"
+                          }
+                        >
+                          {money(item.amount)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
           </div>
         </div>

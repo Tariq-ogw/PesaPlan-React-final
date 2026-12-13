@@ -92,13 +92,13 @@ function Transactions() {
       <h1 className="h3 fw-bold mb-4">Transactions</h1>
 
       <div className="card card-body mb-4">
-        <div className="mb-3">
+        <div className="d-flex flex-wrap gap-2 mb-3">
           <button
             type="button"
             className={
               type === "expense"
-                ? "btn btn-danger me-2"
-                : "btn btn-outline-danger me-2"
+                ? "btn btn-danger"
+                : "btn btn-outline-danger"
             }
             onClick={() => setType("expense")}
           >
@@ -119,7 +119,7 @@ function Transactions() {
 
         <form onSubmit={handleSubmit}>
           <div className="row g-2">
-            <div className="col-md-2">
+            <div className="col-12 col-sm-6 col-lg-2">
               <input
                 className="form-control"
                 type="number"
@@ -130,7 +130,7 @@ function Transactions() {
               />
             </div>
 
-            <div className="col-md-3">
+            <div className="col-12 col-sm-6 col-lg-3">
               <select
                 className="form-select"
                 value={categoryId}
@@ -146,7 +146,7 @@ function Transactions() {
               </select>
             </div>
 
-            <div className="col-md-3">
+            <div className="col-12 col-sm-6 col-lg-3">
               <input
                 className="form-control"
                 type="date"
@@ -156,7 +156,7 @@ function Transactions() {
               />
             </div>
 
-            <div className="col-md-4">
+            <div className="col-12 col-sm-6 col-lg-4">
               <input
                 className="form-control"
                 type="text"
@@ -194,47 +194,53 @@ function Transactions() {
           {transactions.length === 0 ? (
             <p className="text-muted mb-0">No transactions yet.</p>
           ) : (
-            <table className="table mb-0">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Description</th>
-                  <th>Category</th>
-                  <th>Amount</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {transactions.map((item) => (
-                  <tr key={item.id}>
-                    <td>{item.txn_date}</td>
-                    <td>{item.description}</td>
-                    <td>{item.category}</td>
-                    <td
-                      className={
-                        item.type === "income" ? "text-income" : "text-expense"
-                      }
-                    >
-                      {money(item.amount)}
-                    </td>
-                    <td>
-                      <button
-                        className="btn btn-sm btn-outline-primary me-2"
-                        onClick={() => handleEdit(item)}
-                      >
-                        Edit
-                      </button>
-                      <button
-                        className="btn btn-sm btn-outline-danger"
-                        onClick={() => handleDelete(item.id)}
-                      >
-                        Delete
-                      </button>
-                    </td>
+            <div className="table-responsive">
+              <table className="table mb-0">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th>Category</th>
+                    <th>Amount</th>
+                    <th>Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {transactions.map((item) => (
+                    <tr key={item.id}>
+                      <td className="text-nowrap">{item.txn_date}</td>
+                      <td>{item.description}</td>
+                      <td>{item.category}</td>
+                      <td
+                        className={
+                          item.type === "income"
+                            ? "text-income text-nowrap"
+                            : "text-expense text-nowrap"
+                        }
+                      >
+                        {money(item.amount)}
+                      </td>
+                      <td>
+                        <div className="d-flex flex-wrap gap-1">
+                          <button
+                            className="btn btn-sm btn-outline-primary"
+                            onClick={() => handleEdit(item)}
+                          >
+                            Edit
+                          </button>
+                          <button
+                            className="btn btn-sm btn-outline-danger"
+                            onClick={() => handleDelete(item.id)}
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
       )}
