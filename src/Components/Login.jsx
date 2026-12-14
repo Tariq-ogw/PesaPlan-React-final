@@ -1,11 +1,13 @@
 import { useState } from "react";
 import api from "../api";
+import { getError } from "./helpers";
 
 function Login({ onLogin }) {
   const [isRegister, setIsRegister] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
@@ -13,6 +15,7 @@ function Login({ onLogin }) {
     e.preventDefault();
     setError("");
     setMessage("");
+    setSaving(true);
 
     try {
       if (isRegister) {
@@ -25,11 +28,10 @@ function Login({ onLogin }) {
         onLogin(res.data.user);
       }
     } catch (err) {
-      setError(
-        (err.response && err.response.data && err.response.data.error) ||
-          "Something went wrong. Please try again."
-      );
+      setError(getError(err));
     }
+
+    setSaving(false);
   }
 
   return (
@@ -52,6 +54,7 @@ function Login({ onLogin }) {
                 className="form-control"
                 type="text"
                 placeholder="Enter full name"
+                maxLength={100}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
@@ -65,6 +68,7 @@ function Login({ onLogin }) {
               className="form-control"
               type="email"
               placeholder="Enter email"
+              maxLength={120}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -77,6 +81,7 @@ function Login({ onLogin }) {
               className="form-control"
               type="password"
               placeholder="Enter password"
+              minLength={isRegister ? 8 : undefined}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
@@ -86,8 +91,16 @@ function Login({ onLogin }) {
           {error && <div className="alert alert-danger py-2">{error}</div>}
           {message && <div className="alert alert-success py-2">{message}</div>}
 
-          <button type="submit" className="btn btn-pesa w-100 mt-1">
-            {isRegister ? "Register" : "Log in"}
+          <button
+            type="submit"
+            className="btn btn-pesa w-100 mt-1"
+            disabled={saving}
+          >
+            {saving
+              ? "Please wait..."
+              : isRegister
+              ? "Register"
+              : "Log in"}
           </button>
 
           <button

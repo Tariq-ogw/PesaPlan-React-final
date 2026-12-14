@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import api from "../api";
-import { money } from "./helpers";
+import { money, getError } from "./helpers";
 import BudgetBars from "./BudgetBars";
 
 function Dashboard() {
@@ -14,7 +14,7 @@ function Dashboard() {
         const res = await api.get("/dashboard");
         setData(res.data);
       } catch (err) {
-        setError("Failed to load dashboard.");
+        setError(getError(err, "Failed to load dashboard."));
       }
       setLoading(false);
     }

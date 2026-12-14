@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import api from "../api";
-import { money, today } from "./helpers";
+import { money, today, getError } from "./helpers";
 
 function Transactions() {
   const [transactions, setTransactions] = useState([]);
@@ -11,7 +11,12 @@ function Transactions() {
   const [date, setDate] = useState(today());
   const [description, setDescription] = useState("");
   const [editingId, setEditingId] = useState(null);
+  const [search, setSearch] = useState("");
+  const [filterCategory, setFilterCategory] = useState("");
+  const [filterType, setFilterType] = useState("");
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
 
   async function loadData() {
@@ -22,7 +27,7 @@ function Transactions() {
       setCategories(res2.data);
       setError("");
     } catch (err) {
-      setError("Failed to load transactions.");
+      setError(getError(err, "Failed to load transactions."));
     }
     setLoading(false);
   }
@@ -43,6 +48,8 @@ function Transactions() {
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
+    setMessage("");
+    setSaving(true);
 
     const data = {
       type: type,
@@ -55,17 +62,23 @@ function Transactions() {
     try {
       if (editingId) {
         await api.put("/transactions/" + editingId, data);
+        setMessage("Transaction updated!");
       } else {
         await api.post("/transactions", data);
+        setMessage("Transaction saved!");
       }
       resetForm();
       loadData();
     } catch (err) {
-      setError("Could not save transaction.");
+      setError(getError(err, "Could not save transaction."));
     }
+
+    setSaving(false);
   }
 
   function handleEdit(item) {
+    setMessage("");
+    setError("");
     setEditingId(item.id);
     setType(item.type);
     setAmount(item.amount);
@@ -79,13 +92,41 @@ function Transactions() {
       return;
     }
 
+    setError("");
+    setMessage("");
+
     try {
       await api.delete("/transactions/" + id);
+      setMessage("Transaction deleted.");
       loadData();
     } catch (err) {
-      setError("Could not delete transaction.");
+      setError(getError(err, "Could not delete transaction."));
     }
   }
+
+  const visibleTransactions = transactions.filter((item) => {
+    if (filterCategory && String(item.category_id) !== filterCategory) {
+      return false;
+    }
+    if (filterType && item.type !== filterType) {
+      return false;
+    }
+    if (search.trim()) {
+      const text = (item.description || "").toLowerCase();
+      if (!text.includes(search.trim().toLowerCase())) {
+        return false;
+      }
+    }
+    return true;
+  });
+
+  const filteredIncome = visibleTransactions
+    .filter((item) => item.type === "income")
+    .reduce((sum, item) => sum + Number(item.amount), 0);
+
+  const filteredExpense = visibleTransactions
+    .filter((item) => item.type === "expense")
+    .reduce((sum, item) => sum + Number(item.amount), 0);
 
   return (
     <div>
@@ -123,6 +164,8 @@ function Transactions() {
               <input
                 className="form-control"
                 type="number"
+                step="0.01"
+                min="1"
                 placeholder="Amount"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
@@ -160,6 +203,7 @@ function Transactions() {
               <input
                 className="form-control"
                 type="text"
+                maxLength={120}
                 placeholder="Description"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
@@ -167,11 +211,16 @@ function Transactions() {
             </div>
           </div>
 
-          {error && <p className="text-danger mt-2 mb-0">{error}</p>}
+          {error && <div className="alert alert-danger py-2 mt-3 mb-0">{error}</div>}
+          {message && <div className="alert alert-success py-2 mt-3 mb-0">{message}</div>}
 
           <div className="mt-3">
-            <button type="submit" className="btn btn-pesa">
-              {editingId ? "Save changes" : "Add transaction"}
+            <button type="submit" className="btn btn-pesa" disabled={saving}>
+              {saving
+                ? "Saving..."
+                : editingId
+                ? "Save changes"
+                : "Add transaction"}
             </button>
 
             {editingId && (
@@ -187,12 +236,60 @@ function Transactions() {
         </form>
       </div>
 
+      {/* Filter bar */}
+      <div className="card card-body mb-3">
+        <div className="row g-2 align-items-center">
+          <div className="col-12 col-sm-4">
+            <input
+              className="form-control"
+              type="text"
+              placeholder="Search description..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+
+          <div className="col-12 col-sm-4">
+            <select
+              className="form-select"
+              value={filterCategory}
+              onChange={(e) => setFilterCategory(e.target.value)}
+            >
+              <option value="">All categories</option>
+              {categories.map((cat) => (
+                <option key={cat.id} value={String(cat.id)}>
+                  {cat.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="col-12 col-sm-4">
+            <select
+              className="form-select"
+              value={filterType}
+              onChange={(e) => setFilterType(e.target.value)}
+            >
+              <option value="">All types</option>
+              <option value="expense">Expense</option>
+              <option value="income">Income</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="d-flex flex-wrap gap-3 mt-2 small text-muted">
+          <span>Showing {visibleTransactions.length} item(s)</span>
+          <span className="text-income">Income: {money(filteredIncome)}</span>
+          <span className="text-expense">Spent: {money(filteredExpense)}</span>
+        </div>
+      </div>
+
       {loading ? (
         <p>Loading transactions...</p>
       ) : (
         <div className="card card-body">
-          {transactions.length === 0 ? (
-            <p className="text-muted mb-0">No transactions yet.</p>
+          {visibleTransactions.length === 0 ? (
+            <p className="text-muted mb-0">No matching transactions.</p>
           ) : (
             <div className="table-responsive">
               <table className="table mb-0">
@@ -206,7 +303,7 @@ function Transactions() {
                   </tr>
                 </thead>
                 <tbody>
-                  {transactions.map((item) => (
+                  {visibleTransactions.map((item) => (
                     <tr key={item.id}>
                       <td className="text-nowrap">{item.txn_date}</td>
                       <td>{item.description}</td>

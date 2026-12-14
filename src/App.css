@@ -284,8 +284,12 @@ body {
   border-radius: 999px;
 }
 
-.pesa-progress-bar.is-full {
+.pesa-progress-bar.is-warning {
   background-color: var(--yellow);
+}
+
+.pesa-progress-bar.is-over {
+  background-color: var(--danger);
 }
 
 /* ---------- HAMBURGER BUTTON & MOBILE NAVIGATION DRAWER ---------- */
